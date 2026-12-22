@@ -305,10 +305,34 @@ const clubCrests = {
   ],
   "herrestads aif": [
     "https://images.seeklogo.com/logo-png/61/1/herrestads-aif-logo-png_seeklogo-613435.png"
+  ],
+  "vfb stuttgart ii": [
+    "https://assets.football-logos.cc/logos/germany/1500x1500/vfb-stuttgart.f5cd8411.png",
+    "https://a.espncdn.com/combiner/i?img=%2Fi%2Fteamlogos%2Fsoccer%2F500%2F134.png"
+  ],
+  "fc kobenhavn": [
+    "https://assets.football-logos.cc/logos/denmark/3000x3000/copenhagen.8c68bce4.png",
+    "https://a.espncdn.com/combiner/i?img=%2Fi%2Fteamlogos%2Fsoccer%2F500%2F909.png"
+  ],
+  "godoy cruz": [
+    "https://assets.football-logos.cc/logos/argentina/700x700/godoy-cruz.35e3fce3.png",
+    "https://a.espncdn.com/combiner/i?img=%2Fi%2Fteamlogos%2Fsoccer%2F500%2F6756.png"
+  ],
+  "mito hollyhock": [
+    "https://pub-3bd35431294c47068cbf31a95d572166.r2.dev/logos/mito-hollyhock/mito-hollyhock-logo-footylogos.png",
+    "https://a.espncdn.com/i/teamlogos/soccer/500/131701.png"
+  ],
+  "hvidovre if": [
+    "https://assets.football-logos.cc/logos/denmark/1500x1500/hvidovre-if.69bf3318.png",
+    "https://a.espncdn.com/combiner/i?img=%2Fi%2Fteamlogos%2Fsoccer%2F500%2F21933.png"
+  ],
+  "kristiansund bk": [
+    "https://assets.football-logos.cc/logos/norway/1500x1500/kristiansund.1c17aa07.png",
+    "https://a.espncdn.com/combiner/i?img=%2Fi%2Fteamlogos%2Fsoccer%2F500%2F6672.png"
   ]
 };
 const crestKey=name=>String(name||'').replace(/[øØ]/g,'o').replace(/[.]/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
-const crestAliases={"aik stockholm": "aik", "aik solna": "aik", "hacken": "bk hacken", "degerfors": "degerfors if", "djurgarden": "djurgardens if", "djurgardens if ff": "djurgardens if", "dif": "djurgardens if", "falkenberg": "falkenbergs ff", "falkenbergs": "falkenbergs ff", "gais goteborg": "gais", "halmstad": "halmstads bk", "hammarby": "hammarby if", "hammarby fotboll": "hammarby if", "elfsborg": "if elfsborg", "goteborg": "ifk goteborg", "sirius": "ik sirius", "ik sirius fk": "ik sirius", "malmo": "malmo ff", "mjallby": "mjallby aif", "norrby": "norrby if", "vasteras sk fk": "vasteras sk", "vasteras": "vasteras sk", "silkeborg": "silkeborg if", "orgryte": "orgryte is", "ois": "orgryte is", "orgryte is fotboll": "orgryte is", "helsingor": "fc helsingor", "fc helsingoer": "fc helsingor", "herrestad": "herrestads aif", "herrestads": "herrestads aif", "herrestad aif": "herrestads aif",'shakhtar donetsk':'shakhtar','fc shakhtar donetsk':'shakhtar','abo ifk':'if kamraterna abo','aifk turku':'if kamraterna abo','ifk abo':'if kamraterna abo','varbergs bois fc':'varbergs bois','gefle if ff':'gefle if','ljungskile sk herrfotboll':'ljungskile sk'};
+const crestAliases={"vfb stuttgart 2":"vfb stuttgart ii","vfb stuttgart u21":"vfb stuttgart ii","fc copenhagen":"fc kobenhavn","fc kopenhagen":"fc kobenhavn","fc koebenhavn":"fc kobenhavn","kobenhavn":"fc kobenhavn","godoy cruz antonio tomba":"godoy cruz","cd godoy cruz":"godoy cruz","mito holly hock":"mito hollyhock","hvidovre":"hvidovre if","kristiansund":"kristiansund bk","aik stockholm": "aik", "aik solna": "aik", "hacken": "bk hacken", "degerfors": "degerfors if", "djurgarden": "djurgardens if", "djurgardens if ff": "djurgardens if", "dif": "djurgardens if", "falkenberg": "falkenbergs ff", "falkenbergs": "falkenbergs ff", "gais goteborg": "gais", "halmstad": "halmstads bk", "hammarby": "hammarby if", "hammarby fotboll": "hammarby if", "elfsborg": "if elfsborg", "goteborg": "ifk goteborg", "sirius": "ik sirius", "ik sirius fk": "ik sirius", "malmo": "malmo ff", "mjallby": "mjallby aif", "norrby": "norrby if", "vasteras sk fk": "vasteras sk", "vasteras": "vasteras sk", "silkeborg": "silkeborg if", "orgryte": "orgryte is", "ois": "orgryte is", "orgryte is fotboll": "orgryte is", "helsingor": "fc helsingor", "fc helsingoer": "fc helsingor", "herrestad": "herrestads aif", "herrestads": "herrestads aif", "herrestad aif": "herrestads aif",'shakhtar donetsk':'shakhtar','fc shakhtar donetsk':'shakhtar','abo ifk':'if kamraterna abo','aifk turku':'if kamraterna abo','ifk abo':'if kamraterna abo','varbergs bois fc':'varbergs bois','gefle if ff':'gefle if','ljungskile sk herrfotboll':'ljungskile sk'};
 // Keep white inside badges. Only discard pale pixels reachable from the image boundary.
 function exteriorMatte(data,w,h){
  const queue=new Int32Array(w*h), seen=new Uint8Array(w*h);
