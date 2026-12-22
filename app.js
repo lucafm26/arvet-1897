@@ -492,6 +492,34 @@ function matchDetail(id){
  $('#dialog').classList.add('match-report-dialog');
 }
 function compPage(){let s=S(); return title(tr('Tabelle','Standings'),E(active)+' · '+E(s.league||''),btn(tr('Spielplan','Fixtures'),'go:matches'))+'<div class="sv-shell sv-standings">'+leagueBadge()+svTable()+'</div>'+(s.competitions.length?panel(tr('Wettbewerbe','Competitions'),s.competitions.map(c=>'<div class="listrow"><div><strong>'+E(c.name)+'</strong><div class="meta">'+val(lang==='en'?String(c.status||'').replace(/^Vor Saisonstart$/,'Pre-season').replace(/^Nächstes Spiel:/,'Next match:'):c.status)+'</div></div>'+btn(tr('Bearbeiten','Edit'),'edit:competitions:'+E(c.id),'subtle')+'</div>').join('')||empty(tr('Keine Wettbewerbe.','No competitions.'))):'')}
+// User-supplied FM transfer history, 15 May 2028. Keep zero and undisclosed fees distinct.
+function applyMayHistory(season){
+ if(!season||season.ifkHistoryMay15)return;
+ const arrivals=[
+ ['2000177477','Hampus Källström','Falkenbergs FF','01-29',0],
+ ['2000171994','Kazuma Okamoto','Mito HollyHock','02-09',170000],
+ ['2000046071','Kevin Parzajuk','Godoy Cruz','03-10',200000],
+ ['2000583268','Christian Hamšík','FC København','03-25',null],
+ ['2000158240','Veit Stange','Vertragslos','05-15',0]
+ ];
+ const departures=[
+ ['93122982','Tim Prica','Hvidovre IF','01-01',0],
+ ['2000376066','Albert Aleksanjan','Kristiansund','03-19',null],
+ ['2002109215','Jonas Roback','Herrestad','03-25',null]
+ ];
+ season.transfers??=[];
+ for(const [direction,rows] of [['Zugang',arrivals],['Abgang',departures]]){
+  for(const [playerId,name,club,md,fee] of rows){
+   const date='2028-'+md;
+   const existing=season.transfers.find(t=>t.direction===direction&&t.date===date&&(String(t.playerId)===playerId||normKey(t.name)===normKey(name)));
+   const row={playerId,name,direction,club,date,...(fee===null?{type:'Leihe'}:{fee})};
+   if(existing){
+    for(const [k,v] of Object.entries(row))if(existing[k]==null||existing[k]==='')existing[k]=v;
+   }else season.transfers.push({...row,id:'fm28-'+playerId+'-'+md});
+  }
+ }
+ season.ifkHistoryMay15=true;
+}
 function transferPlayer(t){
  const pools=[S(),...Object.values(db.seasons).reverse().filter(s=>s!==S())];
  for(const s of pools){
@@ -501,7 +529,7 @@ function transferPlayer(t){
  return {id:t.playerId||'',name:t.name,photo:t.photo};
 }
 function transferKnown(t){return t.fee!=null&&String(t.fee).trim()!==''&&Number.isFinite(+t.fee)&&+t.fee>=0||t.type==='Ablösefrei'}
-function transferFee(t){return transferKnown(t)?(+t.fee>0?money(t.fee):t.type==='Ablösefrei'?tr('Ablösefrei','Free transfer'):money(0)):tr('Offen','Unknown')}
+function transferFee(t){if(!transferKnown(t)&&t.type==='Leihe')return tr('Zur Leihe','Loan');return transferKnown(t)?(+t.fee>0?money(t.fee):t.type==='Ablösefrei'?tr('Ablösefrei','Free transfer'):money(0)):tr('Offen','Unknown')}
 function transferSuggestions(){
  return S().players.filter(p=>p.team==='First'&&p.joined?.slice(0,4)===String(active)&&(!S().date||p.joined<=S().date)&&!S().transfers.some(t=>t.direction==='Zugang'&&(t.playerId?String(t.playerId)===String(p.id):normKey(p.name)===normKey(t.name))))
  .map(p=>({playerId:String(p.id),name:p.name,date:p.joined,direction:'Zugang'}));
@@ -516,7 +544,7 @@ function transferPage(){
   (suggest?'<p>'+tr('Aus dem Eintrittsdatum der ersten Mannschaft. Erst nach deiner Bestätigung zählen diese Spieler als Zugänge.','Based on first-team joining dates. Confirm to count as arrivals.')+'</p>':'')+
   (rows.length?rows.map(t=>{
    const p=transferPlayer(t), linked=S().players.includes(p);
-   const name=playerPhoto(p)+'<span><b>'+E(t.name)+'</b><small>'+E(formatDate(t.date))+(t.type?' · '+E(t.type):'')+'</small></span>';
+   const name=playerPhoto(p)+'<span><b>'+E(t.name)+'</b><small>'+E(formatDate(t.date))+(t.type&&(t.type!=='Leihe'||transferKnown(t))?' · '+E(t.type):'')+'</small></span>';
    return '<div class="txrow">'+(linked?'<button class="txwho" data-action="player:'+E(p.id)+'">'+name+'</button>':'<div class="txwho">'+name+'</div>')+
    '<div class="txclub"><small>'+heading+'</small>'+(t.club?crestLabel(t.club):'—')+'</div><div class="txfee"><small>'+tr('Ablöse','Fee')+'</small>'+transferFee(t)+'</div>'+
    (editing?btn(suggest?tr('Prüfen','Review'):tr('Bearbeiten','Edit'),suggest?'txReview:'+E(t.playerId):'edit:transfers:'+E(t.id)):'')+'</div>'
@@ -524,13 +552,14 @@ function transferPage(){
  }
  return title('Transfers',tr('Saison ','Season ')+E(active),editing?btn(tr('Transferhistorie importieren','Import transfer history'),'txImport')+btn(tr('Transfer erfassen','Add transfer'),'edit:transfers','blue'):'')+
  (pending.length?section(pending,tr('Mögliche Zugänge','Possible arrivals'),tr('Von','From'),true):'')+
- section(groups[0],tr('Zugänge','Arrivals'),tr('Von','From'))+section(groups[1],tr('Abgänge','Departures'),tr('Zu','To'));
+ section(groups[0],tr('Zugänge','Arrivals'),tr('Von','From'))+
+ (String(active)==='2028'&&S().ifkHistoryMay15?'<p class="meta">'+tr('FM-Transferchronik vom 15.05.2028 · 375.000 € Gesamtausgaben laut FM. Die ausgewiesenen Einzelbeträge ergeben 370.000 €. Die Differenz von 5.000 € ist keinem Spieler zugeordnet.','FM history on 15 May 2028 · FM reports €375,000 spent. Itemised fees total €370,000. The €5,000 difference is unallocated.')+'</p>':'')+section(groups[1],tr('Abgänge','Departures'),tr('Zu','To'));
 }
 function txAmount(raw){
  const s=String(raw??'').toLowerCase().replace(/[\s€]/g,'');
  if(!s||['-','—','unbekannt','undisclosed','k.a.','nichtbekannt'].includes(s))return {};
  if(['ablösefrei','frei','free','freetransfer'].includes(s))return {type:'Ablösefrei',fee:0};
- if(['leihe','loan','leihende'].includes(s))return {type:s==='leihende'?'Leihende':'Leihe'};
+ if(['leihe','zurleihe','loan','onloan','leihende'].includes(s))return {type:s==='leihende'?'Leihende':'Leihe'};
  const m=s.match(/^(\d+(?:[.,]\d+)?)(mio\.?|m|k|tsd\.?)$/);
  if(m)return {fee:Math.round(+m[1].replace(',','.')*(m[2].startsWith('m')?1000000:1000))};
  if(/^\d{1,3}([.,]\d{3})+$/.test(s))return {fee:Number(s.replace(/[.,]/g,''))};
@@ -538,6 +567,18 @@ function txAmount(raw){
  throw Error(tr('Ablöse prüfen','Check fee')+' · '+raw)
 }
 function txParse(text,direction){
+ // FM tables can be copied together, including the statistics between club and fee.
+ const lines=text.trim().split(/\r?\n/), blocks=[];
+ for(const line of lines){
+  const cells=line.split(/[;\t]/).map(normKey);
+  if(cells.some(x=>['spieler','player','name'].includes(x))&&cells.some(x=>['datum','date'].includes(x))&&cells.some(x=>['von','zu','from','to'].includes(x))){
+   blocks.push({dir:cells.includes('zu')||cells.includes('to')?'Abgang':'Zugang',lines:[line]});
+  }else if(blocks.length&&line.trim()&&/[;\t]/.test(line)&&!/^\s*(Neuzugänge|Abgänge|\*)/i.test(line)&&line.split(/[;\t]/).filter(x=>x.trim()).length>1)blocks.at(-1).lines.push(line);
+ }
+ if(blocks.length)return blocks.flatMap(b=>txRows(b.lines.join('\n'),b.dir));
+ return txRows(text,direction)
+}
+function txRows(text,direction){
  const data=parseCSV(text.trim());
  if(!data.length)throw Error(tr('Bitte Tabelle mit Überschriften einfügen.','Include the column headers.'));
  return data.map((r,i)=>{
@@ -546,7 +587,7 @@ function txParse(text,direction){
   const club=get('verein','club',...(direction==='Zugang'?['von','from','abgebenderverein','vorherigerverein','herkunftsverein']:['zu','nach','to','aufnehmenderverein','zielverein']));
   const date=dateValue(get('datum','date','transferdatum','transferdate','wechsel'));
   if(!name||!club||!date||date.slice(0,4)!==String(active)||isNaN(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)throw Error(tr('Spieler, Verein und Saisondatum prüfen · Zeile ','Check player, club and season date · row ')+(i+2));
-  const amount=txAmount(get('ablose','ablosesumme','betrag','fee','transferfee','summe','abloseeur','feeeur'));
+  const amount=txAmount(get('gebuhr','gebuhreur','ablose','ablosesumme','betrag','fee','transferfee','summe','abloseeur','feeeur'));
   const type=get('typ','transferart','type');
   const t={name,direction,club,date,...amount};
   if(type&&!t.type)t.type=type;
@@ -559,8 +600,8 @@ function txParse(text,direction){
 }
 function txImport(){
  showDialog(tr('Transferhistorie importieren','Import transfer history')+' · '+E(active),
- '<p>'+tr('Zugänge und Abgänge separat einfügen. Tabelle samt Überschriften kopieren oder CSV wählen. Spalten mit Tabulator oder Semikolon trennen. Beträge in Euro.','Paste arrivals and departures separately with headers or choose CSV. Use tabs or semicolons and euro amounts.')+'</p>'+
- '<select id="txDir"><option value="Zugang">'+tr('Zugänge','Arrivals')+'</option><option value="Abgang">'+tr('Abgänge','Departures')+'</option></select> <input type="file" id="txFile" accept=".csv,.tsv,.txt"><textarea id="txText" rows="6" style="width:100%;margin:16px 0" placeholder="'+tr('Spieler;Verein;Datum;Ablöse','Player;Club;Date;Fee')+'"></textarea><button id="txTest" class="blue">'+tr('Vorschau','Preview')+'</button><div id="txResult" role="status"></div>');
+ '<p>'+tr('FM-Tabellen mit Überschriften einfügen oder CSV wählen. Von und Zu bestimmen die Richtung automatisch. Bei Verein die Richtung unten auswählen. Spalten mit Tabulator oder Semikolon trennen. Beträge in Euro.','Paste FM tables with headers or select CSV. From and To determine direction automatically. For Club, select direction below. Use tabs or semicolons and euro amounts.')+'</p>'+
+ '<select id="txDir"><option value="Zugang">'+tr('Zugänge','Arrivals')+'</option><option value="Abgang">'+tr('Abgänge','Departures')+'</option></select> <input type="file" id="txFile" accept=".csv,.tsv,.txt"><textarea id="txText" rows="6" style="width:100%;margin:16px 0" placeholder="'+tr('Datum;Spieler;Von;Gebühr','Player;Club;Date;Fee')+'"></textarea><button id="txTest" class="blue">'+tr('Vorschau','Preview')+'</button><div id="txResult" role="status"></div>');
  const box=$('#txResult'),input=$('#txText'),sel=$('#txDir');
  input.oninput=sel.onchange=()=>box.replaceChildren();
  $('#txFile').onchange=async e=>{box.replaceChildren();if(e.target.files[0])input.value=await e.target.files[0].text()};
@@ -982,5 +1023,6 @@ case'awardFilter':awardFilter=awardKinds[Number(x)-1]||'';render();break;case'ny
 document.addEventListener('click',e=>{if(e.target.closest("[data-issue]")){document.getElementById("issue").scrollIntoView();return}let b=e.target.closest('[data-action]');if(!b)return;e.preventDefault();act(b.dataset.action)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-action]')){e.preventDefault();act(e.target.dataset.action)}});
 $('#seasonSelect').onchange=e=>{active=e.target.value;playerFilter=playerPositionFilter=awardFilter=academyFilter=academyPlayer='';fixtureFilter='all';save(true);render()};$('#lang').onclick=()=>{lang=lang==='de'?'en':'de';save(true);render()};$('#dataBtn').hidden=!editing;$('#dataBtn').onclick=()=>act('data');window.addEventListener('hashchange',()=>{let p=location.hash.slice(1)||'home';if(p!==view){view=p;render()}});
+applyMayHistory(db.seasons['2028']);
 if(editing){await loadLocalSync();scheduleSync();}render();
 })().catch(err=>{console.error(err);document.querySelector('#main').textContent='Das Vereinsheft konnte nicht geladen werden. Bitte aktualisiere deinen Browser.'});
