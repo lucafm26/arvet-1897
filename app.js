@@ -32,7 +32,7 @@ let db=published;if(editing){try{archiveStore=await openArchive();const stored=a
 const S=()=>db.seasons[active]||db.seasons[Object.keys(db.seasons)[0]];
 function save(){if(!editing)return true;db.active=active;db.lang=lang;db.updated=new Date().toISOString();if(archiveStore)writeArchive(archiveStore,clone(db)).catch(e=>toast('Speichern fehlgeschlagen: '+e.message));else toast('Browserspeicher nicht verfügbar – bitte Backup exportieren.');return true}
 function toast(msg){$('#toast').textContent=msg;$('#toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').style.display='none',4500)}
-const academyVisible=false;
+const academyVisible=true;
 const pages=[['home','Startseite','Home'],['squad','1. Mannschaft','First team'],['youth','Nachwuchs','Academy'],['matches','Matchcenter','Match centre'],['competitions','Wettbewerbe','Competitions'],['transfers','Transfers','Transfers'],['finance','Finanzen','Finances'],['infrastructure','Infrastruktur','Facilities'],['awards','Auszeichnungen','Awards'],['chronicle','Chronik','Chronicle'],['trophies','Trophäenschrank','Trophy cabinet'],['staff','Trainer & Team','Staff']];
 function go(p){view=p;location.hash=p;render();window.scrollTo({top:0,behavior:'instant'})}
 function btn(label,action,style=''){return '<button type="button" class="'+style+'" data-action="'+action+'">'+label+'</button>'}
@@ -778,6 +778,7 @@ function nymanPanel(){
  return '<aside class="awardLead wieland nyman">'+prize(nymanPrizes[0])+'<div><small>SUPERETTAN · 2027</small><h2>Christoffer Nyman</h2><time datetime="2027-12-06">'+tr('6. Dezember 2027','6 December 2027')+'</time><div class="wonMonths">'+tr('28 Spiele · 22 Tore · Ø-Note 7,22','28 appearances · 22 goals · Average rating 7.22')+'</div>'+(missingNyman().length?btn(tr('Ins Archiv übernehmen','Add to archive'),'nymanImport'):'')+'</div>'+prize(nymanPrizes[1])+'</aside>'
 }
 function awardTitle(a){
+ if(a.id===julyId)return tr(a.title,'Manager of the Month · July 2028');
  const prize=nymanPrizes.find(p=>a.title===p[0]+' · 2027');
  if(prize)return tr(prize[0],prize[1])+' · 2027';
  const m=awardMonths.find(pair=>a.title==='Trainer des Monats · '+pair[0]+' 2027');
@@ -797,17 +798,31 @@ function missingHonours(){
  })
 }
 let awardFilter='';
+const julyId='ifk-wieland-2028-07';
+function julyAward(a){
+ return a.id===julyId||(/wieland/i.test(a.recipient||'')&&/trainer des monats|manager of the month|månadens tränare/i.test(a.title||'')&&(/jul[iy] 2028/i.test(a.title)||a.date==='2028-08-01'&&/jul[iy]/i.test(a.title)))
+}
+function addJulyAward(){
+ const season=db.seasons['2028'];if(!season||season.julyAwardAdded)return;
+ season.awards??=[];
+ if(!season.awards.some(julyAward))season.awards.push({id:julyId,category:'Trainer',recipient:'Joris Wieland',title:'Trainer des Monats · Juli 2028',date:'2028-08-01',body:'Allsvenskan · 3 Siege in 4 Spielen. Platz 2: Stuart Baxter (Halmstads BK). Platz 3: Darko Milanič (AIK).'});
+ season.julyAwardAdded=true
+}
+function julyPanel(){
+ return '<aside class="julyPrize"><img class="jwCoach" src="assets/joris-wieland.webp" alt=""><div><small>ALLSVENSKAN　 /　 '+tr('JULI','JULY')+' 2028</small><h2>Joris Wieland</h2><strong>'+tr('Trainer des Monats','Manager of the Month')+'</strong><p>'+tr('3 Siege in 4 Spielen','3 wins in 4 matches')+'</p><small>'+tr('Verliehen am 1. August 2028','Awarded on 1 August 2028')+'</small></div><img class="jwCup" src="assets/cabinet/wieland-juli-2028.webp" alt="Månadens tränare · Joris Wieland"></aside>'
+}
 function awardsPage(){
  const rows=Object.values(db.seasons).flatMap(season=>season.awards||[]).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
  const pending=missingHonours();
  const shown=rows.filter(a=>!awardFilter||a.category===awardFilter);
  return title(tr('Auszeichnungen','Awards'),tr('Alle Spielzeiten','All seasons'),btn(tr('Auszeichnung hinzufügen','Add award'),'edit:awards','blue')+btn(tr('Trophäenschrank','Trophy cabinet'),'go:trophies'))+
+ (shown.some(julyAward)?julyPanel():'')+
  (!!db.seasons['2027']&&(!awardFilter||awardFilter==='Trainer')?
  '<aside class="awardLead wieland"><img class="coach" src="assets/joris-wieland.webp" alt=""><div><small>SUPERETTAN</small><h2>Joris Wieland</h2><strong>'+tr('Trainer des Monats','Manager of the Month')+'</strong><div class="wonMonths">'+awardMonths.map(pair=>'<span>'+tr(...pair)+' 2027</span>').join('')+'</div>'+
  (pending.length?btn(tr('Ins Archiv übernehmen','Add to archive'),'awardImport'):'')+'</div><img class="prize" src="assets/cabinet/wieland.webp" alt="Månadens tränare · Joris Wieland"></aside>':'')+
  nymanPanel()+
  '<div class="awardFilters">'+['',...awardKinds].map((k,i)=>btn((k?awardLabel(k):tr('Alle','All'))+' · '+[...rows,...pending,...missingNyman()].filter(a=>!k||a.category===k).length,'awardFilter:'+i,awardFilter===k?'blue':'')).join('')+'</div>'+
- (shown.length?shown.map(a=>'<article class="awardLine"><div class="meta">'+(a.date?E(formatDate(a.date)):'—')+'<br>'+E(awardLabel(a.category||''))+'</div><div><h2>'+E(awardTitle(a))+'</h2><strong>'+E(a.recipient||'')+'</strong>'+(a.body?'<p>'+E(a.body)+'</p>':'')+'</div>'+btn(tr('Bearbeiten','Edit'),'edit:awards:'+E(a.id))+'</article>').join(''):!!db.seasons['2027']&&['','Individuell','Trainer'].includes(awardFilter)?'':empty(tr('Keine Auszeichnungen in dieser Auswahl.','No awards in this selection.')))
+ (shown.length?shown.map(a=>'<article class="awardLine"><div class="meta">'+(a.date?E(formatDate(a.date)):'—')+'<br>'+E(awardLabel(a.category||''))+'</div><div><h2>'+E(awardTitle(a))+'</h2><strong>'+E(a.recipient||'')+'</strong>'+(a.body?'<p>'+E(a.body)+'</p>':'')+'</div>'+btn(tr('Bearbeiten','Edit'),'awardEdit:'+E(a.id))+'</article>').join(''):!!db.seasons['2027']&&['','Individuell','Trainer'].includes(awardFilter)?'':empty(tr('Keine Auszeichnungen in dieser Auswahl.','No awards in this selection.')))
 }
 
 function staff(){let s=S(),m=played();let w=m.filter(x=>result(x)==='W').length;return title(tr('Trainer & Mitarbeiter','Coach & staff'),E(active),btn(tr('Mitarbeiter hinzufügen','Add staff'),'edit:staff','blue')+btn(tr('Trainer bearbeiten','Edit coach'),'seasonEdit'))+'<div class="two">'+panel(E(s.coach||tr('Cheftrainer','Head coach')),'<div class="meta">'+tr('Cheftrainer · Saisonbilanz','Head coach · season record')+'</div><div class="metricgrid">'+metric(tr('Spiele','Matches'),m.length)+metric(tr('Siege','Wins'),w)+metric(tr('Siegquote','Win rate'),m.length?(100*w/m.length).toFixed(1)+'%':'—')+metric(tr('Punkte / Spiel','Points per game'),m.length?((3*w+m.filter(x=>result(x)==='D').length)/m.length).toFixed(2):'—')+'</div>'+form())+panel(tr('Mitarbeiterstab','Staff'),s.staff.map(p=>'<div class="listrow"><div><strong>'+E(p.name)+'</strong><div class="meta">'+val(p.role)+'</div></div>'+btn(tr('Bearbeiten','Edit'),'edit:staff:'+E(p.id),'subtle')+'</div>').join('')||empty(tr('Keine Mitarbeiter erfasst.','No staff recorded.')))+'</div>'}
@@ -929,11 +944,56 @@ function academyDevelopment(players){
  }
  return '<section class="academy-section" id="growthTop" tabindex="-1">'+header+detail+'<p class="academy-muted">'+tr('Veränderung in Punkten vom ersten bis zum letzten vergleichbaren Stand. Wähle einen Spieler für die Verlaufskurve.','Net points from the first to the last comparable record. Select a player to view the chart.')+'</p><div class="growthList"><div class="growthHead"><span>'+tr('Spieler','Player')+'</span><span>'+tr('Alter','Age')+'</span><span>'+tr('Mannschaft','Team')+'</span><span>'+tr('Gesamt ↓','Total ↓')+'</span></div>'+rows.map(({p,total})=>'<button class="growthRow" data-action="growth:'+E(p.id)+'" aria-expanded="'+(current?.p===p)+'"><span>'+academyFace(p)+'<b>'+E(p.name)+'</b></span><span>'+val(p.age)+'</span><span>'+E(p.team)+'</span><strong>'+netLabel(total)+'</strong></button>').join('')+'</div><p class="academy-muted">'+(rows.length?tr('— Kein Vergleich möglich','— No comparison available'):tr('Noch keine Nachwuchsspieler erfasst.','No academy players recorded yet.'))+'</p></section>';
 }
+const scoutRoles={
+ gk:'reflexes handling oneOnOnes aerialReach positioning decisions',
+ def:'tackling marking anticipation positioning pace decisions',
+ mid:'passing vision firstTouch technique decisions workRate',
+ att:'finishing offTheBall acceleration composure firstTouch anticipation'
+};
+function prospectPool(){
+ const seen=new Set(),rows=[];
+ for(const p of S().players){
+  if(!academyYouth(p.team)||!(+p.age>=12&&+p.age<=20)||!p.id||seen.has(String(p.id)))continue;
+  const role=firstTeamLine(p),keys=(scoutRoles[role]||'').split(' ');
+  const strengths=keys.map(k=>[k,academyAttrValue(p.attributes?.[k])]).filter(x=>x[1]!==null).sort((a,b)=>b[1]-a[1]);
+  const score=strengths.length===6?strengths.reduce((sum,x)=>sum+x[1],0)/6+(20-Number(p.age))*.5:null;
+  rows.push({p,strengths,score});seen.add(String(p.id));
+ }
+ return rows.sort((a,b)=>(b.score??-1)-(a.score??-1)||a.p.age-b.p.age||a.p.name.localeCompare(b.p.name));
+}
+function selectedProspects(pool){
+ const saved=S().prospectIds;
+ return Array.isArray(saved)?pool.filter(r=>saved.includes(String(r.p.id))).slice(0,6):pool.filter(r=>r.score!==null).slice(0,6)
+}
+function chooseProspects(){
+ const pool=prospectPool(),selected=selectedProspects(pool);
+ showDialog(tr('Talente auswählen','Select prospects')+' · '+E(active),
+ '<form id="prospectForm"><p>'+tr('Bis zu sechs Spieler aus U19 und Reserve. Die Auswahl wird für diese Saison in deinem Browser gespeichert.','Choose up to six U19 and reserve players. Saved in this browser for this season.')+'</p><div class="ypick">'+
+ pool.map(r=>'<label><input type="checkbox" name="pid" value="'+E(r.p.id)+'" '+(selected.includes(r)?'checked':'')+'>'+academyFace(r.p)+'<span><b>'+E(r.p.name)+'</b><small>'+E(r.p.team)+' · '+E(r.p.age)+' · '+E(posLabel(r.p.position))+'</small></span></label>').join('')+
+ '</div><div class="formfoot"><output id="ycount"></output>'+btn(tr('Automatisch auswählen','Automatic selection'),'autoProspects')+'<button type="submit" class="blue">'+tr('Speichern','Save')+'</button></div></form>');
+ const form=$('#prospectForm'),boxes=[...form.querySelectorAll('input')];
+ function count(){const n=boxes.filter(b=>b.checked).length;$('#ycount').textContent=n+' / 6';for(const b of boxes)b.disabled=!b.checked&&n>=6}
+ form.onchange=count;count();
+ form.onsubmit=e=>{e.preventDefault();S().prospectIds=boxes.filter(b=>b.checked).map(b=>b.value).slice(0,6);finishProspects()}
+}
+function finishProspects(){academyPlayer='';save();$('#dialog').close();render()}
+function prospectCard({p,strengths},i){
+ const lines=strengths.slice(0,3).map(([k,v])=>{
+  const attr=allAttrs.find(a=>a[0]===k);
+  return '<div class="ybar"><span>'+E(attr?tr(attr[1],attr[2]):k)+'</span><i><em style="width:'+5*v+'%"></em></i><b>'+v+'</b></div>'
+ }).join('');
+ const photo=editorialActionImages[imagePlayerId(p)];
+ return '<article class="ycard"><div class="yhead"><span>'+E(p.team)+' · '+E(posLabel(p.position)||'—')+'</span><b>0'+(i+1)+'</b></div>'+
+ '<button class="yidentity" data-action="player:'+E(p.id)+'">'+(photo?'<img class="yphoto" src="'+E(photo)+'" alt="">':academyFace(p))+'<span><strong>'+E(p.name)+'</strong><small>'+E(p.age)+tr(' Jahre',' years')+(p.nationality?' · '+E(nationLabel(p.nationality)):'')+'</small></span></button>'+
+ '<div class="ybars">'+(lines||tr('Keine Positionswerte verfügbar','No position data'))+'</div><div class="yfoot">'+btn(tr('Profil ↗','Profile ↗'),'player:'+E(p.id))+btn(tr('Entwicklung','Progress'),'growth:'+E(p.id))+'</div></article>'
+}
 function academyPage(){
- const youth=S().players.filter(p=>academyYouth(p.team)),players=youth.filter(p=>p.team===academyTab),scope=academyTab==='development'?youth:players;
- const ages=scope.map(p=>academyNumber(p,'age')).filter(a=>a!==null&&a>0),avg=ages.length?(ages.reduce((a,b)=>a+b,0)/ages.length).toLocaleString(lang==='de'?'de-DE':'en-GB',{minimumFractionDigits:1,maximumFractionDigits:1}):'—';
- const {promoted,hasTracking}=academyPromotions();
- return '<div class="academy-page">'+title(tr('Nachwuchsakademie','Academy'),tr('Saison','Season')+' '+E(active),btn(tr('Spieler hinzufügen','Add player'),'edit:players:'+(academyTab==='Reserve'?'Reserve':'U19'),'blue')+btn(tr('Datenimport','Import data'),'data'))+'<div class="academy-tabs" aria-label="'+tr('Akademiebereiche','Academy sections')+'">'+[['U19','U19'],['Reserve','Reserve'],['development',tr('Entwicklung','Development')]].map(([v,l])=>'<button class="'+(academyTab===v?'blue':'')+'" aria-pressed="'+(academyTab===v)+'" data-action="academyTab:'+v+'">'+l+(v==='development'?'':' <span>'+youth.filter(p=>p.team===v).length+'</span>')+'</button>').join('')+'</div><div class="academy-metrics">'+[[''+tr('Erfasste Spieler','Recorded players'),scope.length],[''+tr('Durchschnittsalter','Average age'),avg],[''+tr('Beförderungen · Saison','Promotions · season'),hasTracking||promoted.length?promoted.length:'—']].map(([l,v])=>'<div><span>'+l+'</span><b>'+v+'</b></div>').join('')+'</div>'+(academyTab==='development'?academyDevelopment(youth.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),lang))):academyRoster(players))+'<section class="academy-section"><h2>'+tr('Wechsel in den Profikader','Promotions to the first team')+'</h2>'+(promoted.length?'<ul class="academy-promotions">'+promoted.map(p=>'<li><b>'+E(p.name)+'</b><span>'+tr('Erfasst am','Recorded on')+' '+E(formatDate(p.date))+'</span></li>').join('')+'</ul>':'<p class="academy-muted">'+tr('Noch keine dokumentierten Wechsel aus U19 oder Reserve in die 1. Mannschaft.','No recorded moves from U19 or reserve to the first team yet.')+'</p>')+'</section></div>';
+ const pool=prospectPool(),rows=selectedProspects(pool),manual=Array.isArray(S().prospectIds);
+ const focus=pool.find(r=>String(r.p.id)===academyPlayer);
+ return '<div class="academy-page young"><section class="yhero"><div><small>IFK NORRKÖPING　 /　 '+E(active)+'</small><h1>'+tr('Talente im Fokus','Ones to watch')+'</h1><p>'+tr('U19 und Reserve · bis 20 Jahre','U19 and reserves · age 20 and under')+'</p></div><div class="ytools"><b>'+rows.length+' / 6</b><span>'+tr(manual?'Eigene Auswahl':'Automatische Auswahl',manual?'Your selection':'Automatic selection')+'</span>'+(editing?btn(tr('Auswahl ändern','Edit selection'),'chooseProspects'):'')+'</div></section>'+
+ '<details class="ymethod"><summary>'+tr('Wie wird ausgewählt?','How are players selected?')+'</summary><p>'+tr('Die Automatik vergleicht den Schnitt aus sechs Attributen der Hauptposition und addiert pro Jahr unter 20 einen halben Punkt. Die Karte zeigt die drei stärksten dieser Werte. Das FM-Potenzial ist im Export nicht enthalten.','Automatic selection averages six attributes for the primary role and adds half a point for each year under 20. Cards show the three strongest values. FM potential is unavailable.')+'</p></details>'+
+ (rows.length?'<div class="ygrid">'+rows.map(prospectCard).join('')+'</div>':empty(tr('Keine passenden Talente ausgewählt.','No eligible players selected.')))+
+ (focus?academyDevelopment([focus.p]):'')+'</div>'
 }
 function academyBind(){
  const f=$('#academyFilter');if(f)f.oninput=()=>{const pos=f.selectionStart;academyFilter=f.value;render();const n=$('#academyFilter');n.focus();try{n.setSelectionRange(pos,pos)}catch{}};
@@ -1108,11 +1168,11 @@ async function syncNow(manual=false){
 function scheduleSync(){clearInterval(dataTimer);if(db.sync?.enabled&&(db.sync.mode==='local'||db.sync.url))dataTimer=setInterval(()=>syncNow(),Math.max(1,Number(db.sync.minutes)||1)*60000)}
 function deleteRecord(type,id){let row=S()[type]?.find(x=>x.id===id);if(!row)return;showDialog(tr('Eintrag löschen?','Delete record?'),'<p>'+E(row.name||row.title||row.opponent||row.team||row.date||'')+'</p><div class="formfoot">'+btn(tr('Abbrechen','Cancel'),'close')+'<button class="danger" id="confirmDelete">'+tr('Endgültig löschen','Delete permanently')+'</button></div>');$('#confirmDelete').onclick=()=>{S()[type]=S()[type].filter(x=>x.id!==id);save();$('#dialog').close();render()}}
 function act(a){if(!canRead(a))return;let [cmd,x,...rest]=a.split(':'),y=rest.join(':');switch(cmd){
-case'awardFilter':awardFilter=awardKinds[Number(x)-1]||'';render();break;case'nymanImport':case'awardImport':{const fresh=cmd==='nymanImport'?missingNyman():missingHonours();if(fresh.length){S().awards.push(...fresh.map(a=>({...a,id:uid()})));awardFilter='';save();render()}break}case'growth':case'growthClose':academyPlayer=cmd==='growth'?[x,...rest].join(':'):'';render();$('#growthTop')?.focus();$('#growthTop')?.scrollIntoView({block:'start'});break;case'academyTab':academyPlayer='';if(['U19','Reserve','development'].includes(x)){academyTab=x;academyFilter='';render()}break;case'academySort':if(academySort===x)academyDir*=-1;else{academySort=x;academyDir=['name','position','age'].includes(x)?1:-1}render();break;case'academyDev':academyTab='development';academyPlayer=[x,...rest].join(':');$('#dialog').close();go('youth');break;case'go':go(x);break;case'close':$('#dialog').close();break;case'data':dataDialog();break;case'txReview':{const t=transferSuggestions().find(r=>r.playerId===[x,...rest].join(':'));if(t)edit('transfers','',t);break}case'txImport':txImport();break;case'edit':edit(x,y);break;case'delete':deleteRecord(x,y);break;case'player':showPlayer([x,...rest].join(':'));break;case'attributes':attributes([x,...rest].join(':'));break;case'history':playerHistory([x,...rest].join(':'));break;case'portrait':portrait([x,...rest].join(':'));break;case'removePhoto':{let p=S().players.find(o=>o.id===[x,...rest].join(':'));if(p){p.photo='';save();render();showPlayer(p.id)}break}case'match':matchDetail([x,...rest].join(':'));break;case'read':readRecord(x,y);break;case'award':active=x;save(true);render();readRecord('awards',y);break;case'season':active=x;save(true);render();break;case'seasonEdit':seasonEdit();break;case'newSeason':newSeason();break;case'infraEdit':infraEdit();break;case'infraSnapshot':infraSnapshot(x,y);break;case'infraProject':infraProject(x);break;case'infraDelete':infraDelete(x);break;case'club':clubEdit();break;case'removeWin':if(x!=='2027-0'&&confirm(tr('Titel entfernen?','Remove title?'))){db.club.saveWins=winningYears().filter(k=>k!==x);save();$('#dialog').close();render()}break;case'trophyEdit':trophyEdit();break;case'roster':rosterMode=x;render();break;case'sort':playerSort=x;render();break;case'backup':download('Arvet-1897-Backup-'+new Date().toISOString().slice(0,10)+'.json',db);break;case'exportSeason':download('IFK-'+active+'-Saison.json',{...S(),season:active});break;case'template':template();break;case'import':{let input=$('#importFile'),season=$('#importSeason').value,type=$('#importType').value;input.value='';input.onchange=()=>{if(input.files[0])importFile(input.files[0],season,type)};input.click();break}case'sync':syncNow(true);break;case'connectLocal':connectLocal();break;case'permitLocal':permitLocal();break;case'disconnectLocal':disconnectLocal();break}}
+case'chooseProspects':chooseProspects();break;case'autoProspects':delete S().prospectIds;finishProspects();break;case'awardEdit':{const year=Object.keys(db.seasons).find(k=>db.seasons[k].awards?.some(a=>String(a.id)===x));if(year){active=year;render();edit('awards',x)}break}case'awardFilter':awardFilter=awardKinds[Number(x)-1]||'';render();break;case'nymanImport':case'awardImport':{const fresh=cmd==='nymanImport'?missingNyman():missingHonours();if(fresh.length){S().awards.push(...fresh.map(a=>({...a,id:uid()})));awardFilter='';save();render()}break}case'growth':case'growthClose':academyPlayer=cmd==='growth'?[x,...rest].join(':'):'';render();$('#growthTop')?.focus();(document.querySelector('#growthTop')||document.querySelector('.young'))?.scrollIntoView({block:'start'});break;case'academyTab':academyPlayer='';if(['U19','Reserve','development'].includes(x)){academyTab=x;academyFilter='';render()}break;case'academySort':if(academySort===x)academyDir*=-1;else{academySort=x;academyDir=['name','position','age'].includes(x)?1:-1}render();break;case'academyDev':academyTab='development';academyPlayer=[x,...rest].join(':');$('#dialog').close();go('youth');break;case'go':go(x);break;case'close':$('#dialog').close();break;case'data':dataDialog();break;case'txReview':{const t=transferSuggestions().find(r=>r.playerId===[x,...rest].join(':'));if(t)edit('transfers','',t);break}case'txImport':txImport();break;case'edit':edit(x,y);break;case'delete':deleteRecord(x,y);break;case'player':showPlayer([x,...rest].join(':'));break;case'attributes':attributes([x,...rest].join(':'));break;case'history':playerHistory([x,...rest].join(':'));break;case'portrait':portrait([x,...rest].join(':'));break;case'removePhoto':{let p=S().players.find(o=>o.id===[x,...rest].join(':'));if(p){p.photo='';save();render();showPlayer(p.id)}break}case'match':matchDetail([x,...rest].join(':'));break;case'read':readRecord(x,y);break;case'award':active=x;save(true);render();readRecord('awards',y);break;case'season':active=x;save(true);render();break;case'seasonEdit':seasonEdit();break;case'newSeason':newSeason();break;case'infraEdit':infraEdit();break;case'infraSnapshot':infraSnapshot(x,y);break;case'infraProject':infraProject(x);break;case'infraDelete':infraDelete(x);break;case'club':clubEdit();break;case'removeWin':if(x!=='2027-0'&&confirm(tr('Titel entfernen?','Remove title?'))){db.club.saveWins=winningYears().filter(k=>k!==x);save();$('#dialog').close();render()}break;case'trophyEdit':trophyEdit();break;case'roster':rosterMode=x;render();break;case'sort':playerSort=x;render();break;case'backup':download('Arvet-1897-Backup-'+new Date().toISOString().slice(0,10)+'.json',db);break;case'exportSeason':download('IFK-'+active+'-Saison.json',{...S(),season:active});break;case'template':template();break;case'import':{let input=$('#importFile'),season=$('#importSeason').value,type=$('#importType').value;input.value='';input.onchange=()=>{if(input.files[0])importFile(input.files[0],season,type)};input.click();break}case'sync':syncNow(true);break;case'connectLocal':connectLocal();break;case'permitLocal':permitLocal();break;case'disconnectLocal':disconnectLocal();break}}
 document.addEventListener('click',e=>{if(e.target.closest("[data-issue]")){document.getElementById("issue").scrollIntoView();return}let b=e.target.closest('[data-action]');if(!b)return;e.preventDefault();act(b.dataset.action)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-action]')){e.preventDefault();act(e.target.dataset.action)}});
 $('#seasonSelect').onchange=e=>{active=e.target.value;playerFilter=playerPositionFilter=awardFilter=academyFilter=academyPlayer='';fixtureFilter='all';save(true);render()};$('#lang').onclick=()=>{lang=lang==='de'?'en':'de';save(true);render()};$('#dataBtn').hidden=!editing;$('#dataBtn').onclick=()=>act('data');window.addEventListener('hashchange',()=>{let p=location.hash.slice(1)||'home';if(p!==view){view=p;render()}});
-applyMayHistory(db.seasons['2028']);
+applyMayHistory(db.seasons['2028']);addJulyAward();
 const stangeSeason=db.seasons['2028'];
 if(stangeSeason&&!stangeSeason.stangeClubUpdated){
  const entry=stangeSeason.transfers.find(t=>t.direction==='Zugang'&&t.date==='2028-05-15'&&(String(t.playerId)==='2000158240'||normKey(t.name)==='veitstange'));
