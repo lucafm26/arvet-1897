@@ -522,10 +522,10 @@ function attrView(p){
 }
 function premium(p,pic){
  const g=fmGK(p),n=nationLabel(p.nationality).split(/[,;/]/)[0],y=p.team==='U19',num=y?'U19':p.number||'IFK';
- const tim=String(p.id)==='2002109210'&&y&&!imageUrl(p.photo);
+ const studio=['2002109210','2002109211','2002109205','2002109207','2002109208','2002142263'].includes(String(p.id))&&!imageUrl(p.photo);
  const best=((g?fmKeeper:fmSkills)+' '+fmFitness+' '+fmMental+' '+(g?'technique penalty freeKick':'corners penalty freeKick longThrows')).split(' ').map(k=>[k,academyAttrValue(p.attributes?.[k])]).filter(v=>v[1]!=null).sort((a,b)=>b[1]-a[1]).slice(0,6);
  const flag=({Schweden:'SWE',Sweden:'SWE',Spain:'ESP',Spanien:'ESP',Denmark:'DEN',Dänemark:'DEN',Norwegen:'NOR',Norway:'NOR',Finland:'FIN',Finnland:'FIN',Island:'ISL',Iceland:'ISL',Germany:'GER',Deutschland:'GER',England:'ENG',Japan:'JPN',Paraguay:'PAR',Slowakei:'SVK',Slovakia:'SVK'})[n];
- const art=tim?'<img class="pc-tim" src="assets/tim-card.webp" alt="">':'<div class="pc-num">'+E(num)+'</div><div class="pc-club"><img src="assets/crest.png" alt="">IFK<br>NORRKÖPING</div><div class="pc-nat">'+(flag==='SWE'?'<i></i>':lineFlag(n).startsWith('<img')?lineFlag(n):'')+E(flag||n)+'</div>'+(pic?'<img class="pc-face" src="'+pic+'" alt="">':'<div class="pc-empty">'+E(p.name.split(' ').map(x=>x[0]).slice(0,2).join(''))+'</div>')+(pic?'<img class="pc-shirt '+(g?'keeper':'')+'" src="assets/kit-card.webp" alt="">':'');
+ const art=(studio?'<img class="pc-studio" src="assets/profile-'+E(p.id)+'.webp" alt="">':'')+'<div class="pc-num">'+E(num)+'</div><div class="pc-club"><img src="assets/crest.png" alt="">IFK<br>NORRKÖPING</div><div class="pc-nat">'+(flag==='SWE'?'<i></i>':lineFlag(n).startsWith('<img')?lineFlag(n):'')+E(flag||n)+'</div>'+(studio?'':pic?'<img class="pc-face" src="'+pic+'" alt="">':'<div class="pc-empty">'+E(p.name.split(' ').map(x=>x[0]).slice(0,2).join(''))+'</div>');
  const position=String(p.position||'').split(/[,;/]/)[0].trim();
  return '<div class="pc"><div class="pc-art">'+art+'</div><div class="pc-name" style="font-size:'+Math.min(14,152/Math.max(1,p.name.length))+'cqw">'+E(p.name)+'</div><div class="pc-sub">'+[position==='AMR'?tr('OM rechts','AM right'):posLabel(position),p.age?p.age+tr(' Jahre',' years'):'',p.height?p.height+' cm':''].filter(Boolean).map(E).join('　/　')+'</div>'+(best.length?'<div class="pc-six">'+best.map(([k,v])=>'<div><span>'+fmLabel(k)+'</span><b>'+v+'</b></div>').join('')+'</div>':'')+'<div class="pc-end">ARVET FRÅN 1897　•　'+E(active)+'</div></div>'
 }

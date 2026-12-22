@@ -55,20 +55,19 @@
 .nordic-profile-dialog .editorial-player-identity{padding:0;border:0}
 .pc{container-type:inline-size;position:relative;background:#061328;color:white;overflow:hidden;text-align:center;isolation:isolate;font-family:Arial,sans-serif}
 .pc:after{content:"";position:absolute;inset:1.3cqw;border:1px solid #e8c574;pointer-events:none}
-.pc-art{position:relative;height:74cqw;overflow:hidden;background:linear-gradient(159deg,transparent 58%,#093fc3 58%,#022568 66%,#fbd374 66%,#b78838 70%,#002b89 70%,transparent 84%),radial-gradient(at center,#153977,#030d1e)}
+.pc-art{position:relative;height:75cqw;overflow:hidden;background:linear-gradient(159deg,transparent 58%,#093fc3 58%,#022568 66%,#fbd374 66%,#b78838 70%,#002b89 70%,transparent 84%),radial-gradient(at center,#153977,#030d1e)}
 .pc-art:before{content:"";position:absolute;inset:0;background:url(assets/crest.png) 112% 27%/57% auto no-repeat;opacity:.1;filter:grayscale(1)}
 .pc-art:after{content:"";position:absolute;inset:80% 0 0;background:linear-gradient(transparent,#061328)}
 .pc-art img{position:absolute;display:block;height:auto;max-width:none;object-fit:contain}
-.pc-tim{top:0;left:0;width:100%}
-.pc-num{position:absolute;left:4%;top:26%;font:700 italic 20cqw Match;color:#ffd675}
-.pc-face{width:53%;left:23.5%;top:1%;clip-path:ellipse(49% 53% at 50% 49%)}
-.pc-shirt{top:62%;width:91%;left:4.5%}
-.pc-shirt.keeper{filter:sepia(1) hue-rotate(95deg) saturate(4) brightness(.53)}
+
+
+
+
 .pc-club,.pc-nat{display:flex;gap:1cqw;align-items:center;text-align:left;position:absolute;top:5%;left:4%;font:700 3cqw/1.12 Match;z-index:1;text-shadow:0 1px 4px #001532}
 .pc-club img,.pc-nat img{position:static;width:12cqw}
 .pc-nat{left:auto;right:4%}.pc-nat img,.pc-nat i{width:8cqw;height:5cqw}
 .pc-nat i{background:linear-gradient(90deg,transparent 30%,#fdcf00 30% 43%,transparent 43%),linear-gradient(#0063ae 40%,#fdcf00 40% 60%,#0063ae 60%)}
-.pc-empty{padding-top:27%;font:700 20cqw Match}
+
 .pc-name{position:relative;margin:-2cqw 2cqw 0;font:italic 700 11cqw/1.15 Match;text-transform:uppercase;letter-spacing:-.04em;text-shadow:0 2px 6px #000;overflow-wrap:anywhere}
 .pc-sub{margin:2cqw;color:#ffda83;text-transform:uppercase;font:bold 3.2cqw Arial;letter-spacing:.08em}
 .pc-six{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,auto);grid-auto-flow:column;margin:0 4cqw;border:1px solid #c39b53}
@@ -89,14 +88,23 @@
 .fm-feet{border-top:1px solid #79828a;margin-top:12px;padding:12px 8px}.fm-feet small{display:block;color:#bbc6cf;margin:8px 0 3px}
 @media(max-width:1120px){.nordic-profile-dialog .editorial-profile-grid{grid-template-columns:1fr}.pc{max-width:460px;margin:auto}.nordic-profile-dialog .editorial-top{grid-template-columns:1fr 1fr}}
 @media(max-width:720px){.fm-grid,.nordic-profile-dialog .editorial-top{grid-template-columns:1fr}.fm-grid{font-size:16px}dialog.nordic-profile-dialog{padding:10px}.nordic-profile-dialog .editorial-player-details{min-width:0}}
-.pc-art .pc-face{height:55cqw;width:55cqw;left:22.5%;object-fit:cover;object-position:center bottom;clip-path:ellipse(50% 53% at 50% 47%)}
-.pc-shirt{top:64%;clip-path:polygon(0 0,36% 0,41% 13%,50% 15%,59% 13%,64% 0,100% 0,100% 100%,0 100%)}
+
+
 .pc-name{font-stretch:condensed;line-height:1.14;letter-spacing:-.05em}
-.pc-art .pc-tim{height:auto}
 .pc-nat{max-width:23%;overflow-wrap:anywhere}
 .fm-grid>div{min-width:0}
 .fm-row,.fm-other{color:#f5f7fb}
 @media(max-width:720px){.nordic-profile-dialog .editorial-profile-grid{grid-template-columns:minmax(0,1fr)}.fm-row{min-height:34px}}
+
+.pc-art .pc-studio{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.pc-num{position:absolute;left:4%;top:32%;font:italic 700 12cqw/1 Match;color:#ffda83;text-shadow:0 2px 6px #041128;z-index:1}
+.pc-art .pc-face{width:63%;height:87%;object-fit:contain;object-position:center bottom;bottom:0;left:21%;filter:drop-shadow(0 3px 9px #03153977)}
+.pc-art .pc-empty{position:absolute;inset:36% 15% auto 20%;font:700 16cqw/1 Match}
+.pc-club{max-width:28%;font-size:2.7cqw}
+.pc-club img{width:10cqw}
+.pc-nat{top:7%}
+.pc-art:after{inset:97% 0 0}
+.pc-name{margin-top:-1cqw}
 </style></head>
 <body><aside id="rail"></aside><div class="book"><header class="masthead"><div class="brand"><img src="assets/crest.png" alt="IFK Norrköping"><div><div class="magname">Arvet från 1897</div></div></div><div class="headart"></div><div class="controls"><div class="save-date" id="saveDate"></div><div class="headbuttons"><select id="seasonSelect" aria-label="Saison"></select><button id="lang" title="Language">DE / EN</button><button id="dataBtn" class="blue" title="Datenverwaltung"><span id="dataLabel">Daten</span></button></div></div></header>
 <nav id="nav" aria-label="Hauptnavigation"></nav>
@@ -160,4 +168,4 @@
 
 })();
 </script>
-<script src="app.js?v=premium928"></script></body></html>
+<script src="app.js?v=studio928"></script></body></html>
