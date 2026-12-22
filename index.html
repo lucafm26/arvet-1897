@@ -1,5 +1,20 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#18354f"><meta name="description" content="Das persönliche Vereinsarchiv des IFK Norrköping FM-Spielstands."><title>Arvet från 1897 | IFK Norrköping</title><link rel="icon" href="assets/crest.png"><link rel="stylesheet" href="style.css?v=ice02"></head>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#18354f"><meta name="description" content="Das persönliche Vereinsarchiv des IFK Norrköping FM-Spielstands."><title>Arvet från 1897 | IFK Norrköping</title><link rel="icon" href="assets/crest.png"><link rel="stylesheet" href="style.css?v=ice02"><style>
+.book #nav{overflow-x:auto;gap:clamp(10px,1vw,22px)}
+#rail{overflow-y:auto;scrollbar-width:none}
+.tx{margin:22px 0;padding:clamp(14px,2vw,32px);border:1px solid #b9d1df;border-radius:20px;background:#ffffffad;color:#0b1c34}
+.tx header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.tx h2{margin:0;font:700 clamp(21px,1.7vw,32px) var(--sans);letter-spacing:-.03em}
+.tx header b{color:#073ed6}
+.txrow{display:grid;grid-template-columns:1.35fr 1fr .65fr auto;align-items:center;gap:15px;padding:13px 0;border-top:1px solid #cadae5}
+.txrow .txwho{display:flex;align-items:center;text-align:left;background:none;color:inherit;padding:0;gap:14px;box-shadow:none;border:0;font-size:clamp(16px,1.2vw,22px)}
+.txwho .playerphoto{width:62px;height:68px;flex:none;position:relative;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:#e6f3ff}
+.txwho .playerphoto img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.txrow small{display:block;color:#50657c;font-size:13px;font-weight:500;line-height:1.6}
+.txfee{font-weight:700;font-variant-numeric:tabular-nums}
+.txrow>*{min-width:0;overflow-wrap:anywhere}
+@media(max-width:740px){.txrow{grid-template-columns:1fr 1fr;gap:10px}.txrow .txwho{grid-column:1/-1}.txrow>button:last-child{justify-self:start}.txfee{text-align:right}}
+</style></head>
 <body><aside id="rail"></aside><div class="book"><header class="masthead"><div class="brand"><img src="assets/crest.png" alt="IFK Norrköping"><div><div class="magname">Arvet från 1897</div></div></div><div class="headart"></div><div class="controls"><div class="save-date" id="saveDate"></div><div class="headbuttons"><select id="seasonSelect" aria-label="Saison"></select><button id="lang" title="Language">DE / EN</button><button id="dataBtn" class="blue" title="Datenverwaltung"><span id="dataLabel">Daten</span></button></div></div></header>
 <nav id="nav" aria-label="Hauptnavigation"></nav>
 <main id="main"></main><footer><div><b>IFK NORRKÖPING</b> <span>·</span> ARVET FRÅN 1897 <span>·</span> ANNO 1897</div><div id="footerStatus"></div></footer></div>
@@ -62,4 +77,4 @@
 
 })();
 </script>
-<script src="app.js?v=players28"></script></body></html>
+<script src="app.js?v=transfer28"></script></body></html>
