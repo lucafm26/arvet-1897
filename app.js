@@ -191,11 +191,11 @@ const clubCrests = {
     "https://a.espncdn.com/i/teamlogos/soccer/500-dark/493.png"
   ],
   "mjallby aif": [
-    "https://assets.app.veo.co/crests/mjallby-aif/MJALLBY.png",
-    "https://a.espncdn.com/i/teamlogos/soccer/500/20301.png"
+    "https://assets.football-logos.cc/logos/sweden/1500x1500/mjallby.a0e1819a.png",
+    "https://assets.app.veo.co/crests/mjallby-aif/MJALLBY.png"
   ],
   "falkenbergs ff": [
-    "https://toppng.com/public/uploads/preview/falkenbergs-ff-vector-logo-11574286316mj2kuyzuaf.png",
+    "https://assets.football-logos.cc/logos/sweden/512x512/falkenberg.e681ec06.png",
     "https://www.eurofotbal.cz/res/img/team-logo/f1wPXIyK-8CTmUesg.png"
   ],
   "ik oddevold": [
@@ -214,6 +214,7 @@ const clubCrests = {
     "https://cdn.freebiesupply.com/logos/large/2x/landskrona-bois-logo-png-transparent.png"
   ],
   "helsingborgs if": [
+    "https://assets.football-logos.cc/logos/sweden/1500x1500/helsingborg.9d6e6e75.png",
     "https://storage.googleapis.com/connectedleaguedata.appspot.com/teamImages%2FHIF%2Fl7q0t20t-HIF_emblem.png"
   ],
   "ljungskile sk": [
@@ -224,13 +225,15 @@ const clubCrests = {
     "https://cdn.prod.website-files.com/68f550992570ca0322737dc2/6a5a1c2565a1ab28669d06dd_norrby-if-logo-footylogos.png"
   ],
   "ostersunds fk": [
-    "https://images.seeklogo.com/logo-png/10/1/ostersunds-fk-logo-png_seeklogo-104527.png",
-    "https://www.tvmatchen.nu/media/teams/KP17isrK.jpeg"
+    "https://assets.football-logos.cc/logos/sweden/700x700/ostersund.8344d723.png",
+    "https://images.seeklogo.com/logo-png/10/1/ostersunds-fk-logo-png_seeklogo-104527.png"
   ],
   "ik brage": [
+    "https://assets.football-logos.cc/logos/sweden/700x700/brage.4768ccc8.png",
     "https://www.logotypes101.com/logos/677/B81EBE0482C2818C6A1B9F643A5E82A4/Brage.png"
   ],
   "gif sundsvall": [
+    "https://sverige-fotboll.se/logos/gif-sundsvall.png",
     "https://www.logotypes101.com/logos/103/D76F23217039D46E701A59AC3413D79E/gif_sundsvall%20%5BConverted%5D.png"
   ],
   "osters if": [
@@ -246,6 +249,7 @@ const clubCrests = {
     "assets/crest.png"
   ],
   "aik": [
+    "https://assets.football-logos.cc/logos/sweden/3000x3000/aik.380ccfe3.png",
     "https://assets.footylogos.com/previews/aik/aik-logo-footylogos-1200.webp"
   ],
   "bk hacken": [
@@ -257,37 +261,43 @@ const clubCrests = {
     "https://a.espncdn.com/combiner/i?img=%2Fi%2Fteamlogos%2Fsoccer%2F500%2F20856.png"
   ],
   "djurgardens if": [
+    "https://assets.football-logos.cc/logos/sweden/1500x1500/djurgarden.8b0380a1.png",
     "https://stockholmlive.com/uploads/2024/04/dif-logotyp-12050-1024x1024.png"
   ],
   "gais": [
-    "https://vectorportal.com/storage/gais_4121.jpg"
+    "https://assets.football-logos.cc/logos/sweden/3000x3000/gais.a6f4ff5a.png"
   ],
   "halmstads bk": [
     "https://assets.football-logos.cc/logos/sweden/1500x1500/halmstad.f33ebc82.png"
   ],
   "hammarby if": [
+    "https://assets.football-logos.cc/logos/sweden/3000x3000/hammarby.efb476e3.png",
     "https://cdn.sanity.io/images/8k2hu6rb/production/593554089985bcfcf5edc61852544e9d979f7b33-444x454.png?auto=format&dpr=2&q=60"
   ],
   "if elfsborg": [
-    "https://toppng.com/uploads/preview/if-elfsborg-vector-logo-11574286913pkjvi31hvo.png"
+    "https://a.espncdn.com/i/teamlogos/soccer/500/529.png"
   ],
   "ifk goteborg": [
-    "https://toppng.com/uploads/preview/ifk-goteborg-vector-logo-115742869094lvyi5wcsi.png",
-    "https://ultras-schal.com/cdn/shop/collections/IFK-favicon_1200x1200.png?v=1644752999"
+    "https://assets.football-logos.cc/logos/sweden/3000x3000/goteborg.7b04615e.png",
+    "https://a.espncdn.com/i/teamlogos/soccer/500/2556.png"
   ],
   "ik sirius": [
+    "https://assets.football-logos.cc/logos/sweden/1500x1500/sirius.3d6c078c.png",
     "https://assets.footylogos.com/previews/ik-sirius/ik-sirius-logo-footylogos-1200.webp"
   ],
   "malmo ff": [
     "https://www.pngmart.com/files/22/Malmo-FF-PNG-HD.png"
   ],
   "vasteras sk": [
+    "https://assets.football-logos.cc/logos/sweden/1500x1500/wasteras.5d1ba90b.png",
     "https://storage.googleapis.com/connectedleaguedata.appspot.com/teamImages%2FVSK%2Fllcaaiyn-vsk.png"
   ],
   "silkeborg if": [
+    "https://assets.football-logos.cc/logos/denmark/3000x3000/silkeborg.3c6f0afd.png",
     "https://cdn.freebiesupply.com/logos/large/2x/silkeborg-logo-png-transparent.png"
   ],
   "orgryte is": [
+    "https://assets.football-logos.cc/logos/sweden/1500x1500/orgryte.d87f0895.png",
     "https://data-20ca4.kxcdn.com/teamImages%2FOIS%2Fme1h9yq7-ois2026.png"
   ],
   "fc helsingor": [
@@ -299,10 +309,60 @@ const clubCrests = {
 };
 const crestKey=name=>String(name||'').replace(/[øØ]/g,'o').replace(/[.]/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
 const crestAliases={"aik stockholm": "aik", "aik solna": "aik", "hacken": "bk hacken", "degerfors": "degerfors if", "djurgarden": "djurgardens if", "djurgardens if ff": "djurgardens if", "dif": "djurgardens if", "falkenberg": "falkenbergs ff", "falkenbergs": "falkenbergs ff", "gais goteborg": "gais", "halmstad": "halmstads bk", "hammarby": "hammarby if", "hammarby fotboll": "hammarby if", "elfsborg": "if elfsborg", "goteborg": "ifk goteborg", "sirius": "ik sirius", "ik sirius fk": "ik sirius", "malmo": "malmo ff", "mjallby": "mjallby aif", "norrby": "norrby if", "vasteras sk fk": "vasteras sk", "vasteras": "vasteras sk", "silkeborg": "silkeborg if", "orgryte": "orgryte is", "ois": "orgryte is", "orgryte is fotboll": "orgryte is", "helsingor": "fc helsingor", "fc helsingoer": "fc helsingor", "herrestad": "herrestads aif", "herrestads": "herrestads aif", "herrestad aif": "herrestads aif",'shakhtar donetsk':'shakhtar','fc shakhtar donetsk':'shakhtar','abo ifk':'if kamraterna abo','aifk turku':'if kamraterna abo','ifk abo':'if kamraterna abo','varbergs bois fc':'varbergs bois','gefle if ff':'gefle if','ljungskile sk herrfotboll':'ljungskile sk'};
+// Keep white inside badges. Only discard pale pixels reachable from the image boundary.
+function exteriorMatte(data,w,h){
+ const queue=new Int32Array(w*h), seen=new Uint8Array(w*h);
+ let head=0,tail=0,changed=false;
+ function visit(i){
+  if(seen[i])return;
+  seen[i]=1;
+  const j=i*4,a=data[j+3],lo=Math.min(data[j],data[j+1],data[j+2]),hi=Math.max(data[j],data[j+1],data[j+2]);
+  if(a && (lo<222||hi-lo>15))return;
+  if(a){data[j+3]=0;changed=true}
+  queue[tail++]=i;
+ }
+ for(let x=0;x<w;x++){visit(x);visit((h-1)*w+x)}
+ for(let y=0;y<h;y++){visit(y*w);visit(y*w+w-1)}
+ while(head<tail){
+  const i=queue[head++];
+  if(i%w)visit(i-1);
+  if(i%w!==w-1)visit(i+1);
+  if(i>=w)visit(i-w);
+  if(i+w<w*h)visit(i+w);
+ }
+ return changed&&tail<w*h*.98
+}
+const crestCache=new Map();
+document.addEventListener('load',event=>{
+ const img=event.target;
+ if(!img.matches?.('img.fixture-crest')||!img.crossOrigin)return;
+ const url=img.src;
+ if(crestCache.has(url)){
+  const src=crestCache.get(url);
+  if(src&&src!==url){img.removeAttribute('crossorigin');img.src=src}
+  return
+ }
+ crestCache.set(url,null);
+ try{
+  const c=document.createElement('canvas'),scale=Math.min(1,1100/Math.max(img.naturalWidth,img.naturalHeight));
+  const w=c.width=Math.max(1,Math.round(img.naturalWidth*scale)),h=c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  const ctx=c.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(img,0,0,w,h);
+  const pixels=ctx.getImageData(0,0,w,h);
+  // A transparent outer perimeter already indicates a cut-out. Protect white outlines.
+  const a=pixels.data;
+  if([3,w*4-1,(h-1)*w*4+3,a.length-1].every(i=>a[i]<8))return;
+  if(!exteriorMatte(a,w,h))return;
+  ctx.putImageData(pixels,0,0);
+  const src=c.toDataURL('image/png');
+  crestCache.set(url,src);
+  img.removeAttribute('crossorigin');img.src=src;
+ }catch{ /* Keep the original when the browser cannot decode its pixels. */ }
+},true);
 function fixtureCrest(name,compact=false){
  const key=crestKey(name), sources=clubCrests[crestAliases[key]||key];
  if(!sources)return '';
- return '<img class="fixture-crest'+(compact?' compact-crest':'')+'" src="'+E(sources[0])+'" '+(sources[1]?'data-fallback="'+E(sources[1])+'" ':'')+'alt="" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;delete this.dataset.fallback}else{this.hidden=true}">';
+ return '<img crossorigin="anonymous" class="fixture-crest'+(compact?' compact-crest':'')+'" src="'+E(sources[0])+'" '+(sources[1]?'data-fallback="'+E(sources[1])+'" ':'')+'alt="" decoding="async" referrerpolicy="no-referrer" onerror="if(this.crossOrigin){this.removeAttribute(&quot;crossorigin&quot;);this.src=this.src}else if(this.dataset.fallback){this.crossOrigin=&quot;anonymous&quot;;this.src=this.dataset.fallback;delete this.dataset.fallback}else{this.hidden=true}">';
 }
 function crestLabel(name,small=true,omitOwn=false){
  return '<span class="crest-label">'+(omitOwn&&crestKey(name)===crestKey(club)?'':fixtureCrest(name,small))+'<span>'+E(name)+'</span></span>';
@@ -391,18 +451,19 @@ const codes={'Schweden':'SE','Sweden':'SE','Norwegen':'NO','Norway':'NO','Dänem
 const code=n==='England'?'ENG':codes[n];
 return code?'<img width="24" height="22" style="vertical-align:middle" class="lineFlag" src="assets/flags/'+code+'.png" title="'+E(n)+'" alt="'+E(n)+'">':E(n);
 }
+const firstTeamLine=p=>rosterPositionCodes(p).map(c=>({DCL:'def',DCR:'def',MCL:'mid',MCR:'mid',TW:'gk',IV:'def',LV:'def',RV:'def',ZM:'mid',OM:'mid',ST:'att',MS:'att'})[c]||rosterPositions.find(r=>r[0]===c)?.[3]).find(Boolean)||null;
 function lineSquad(ps){
-const groups=[['gk','Torhüter','Goalkeepers'],['def','Abwehr','Defence'],['mid','Mittelfeld','Midfield'],['att','Angriff','Attack'],['other','Weitere','Other']];
-const group=p=>rosterPositionCodes(p).map(c=>({TW:'gk',IV:'def',LV:'def',RV:'def',ZM:'mid',OM:'mid',ST:'att',MS:'att'})[c]||rosterPositions.find(r=>r[0]===c)?.[3]).find(Boolean)||'other';
+const groups=[['gk','Torhüter','Goalkeepers'],['def','Abwehr','Defence'],['mid','Mittelfeld','Midfield'],['att','Angriff','Attack']];
+
 return groups.map(([key,de,en])=>{
-const rows=ps.filter(p=>group(p)===key);
+const rows=ps.filter(p=>firstTeamLine(p)===key);
 return rows.length?'<section class="lineGroup"><h2>'+tr(de,en)+'<sup>'+rows.length+'</sup></h2><div>'+rows.map(p=>{
 const names=String(p.name||'—').trim().split(/\s+/),first=names.length>1?names.shift():'';
 return '<button type="button" class="linePlayer" data-action="player:'+E(p.id)+'">'+playerPhoto(p)+'<span><small>'+E(first)+'</small><strong>'+E(names.join(' '))+'</strong><span>'+[posLabel(p.position),p.age?p.age+tr(' J.',' yrs'):null].filter(Boolean).map(E).join(' · ')+' '+lineFlag(p.nationality)+'</span></span></button>';
 }).join('')+'</div></section>':'';
 }).join('');
 }
-function rosterPlayers(youth=false){return S().players.filter(p=>!(String(active)==='2027'&&(['2000021342','2000021350'].includes(String(p.id))||/^tobias\s+lauritsen$/i.test(String(p.name).trim())))&&(youth?p.team!=='First':p.team==='First'||!p.team))}
+function rosterPlayers(youth=false){return S().players.filter(p=>!(String(active)==='2027'&&(['2000021342','2000021350'].includes(String(p.id))||/^tobias\s+lauritsen$/i.test(String(p.name).trim())))&&(youth?p.team!=='First':p.team==='First'&&firstTeamLine(p)))}
 function squads(youth){let ps=rosterPlayers(youth);let teams=youth?['U19','Reserve']:['First'];let f=playerFilter.toLowerCase(),allPlayers=ps;ps=ps.filter(p=>(!youth?rosterPositionMatches(p,playerPositionFilter):true)&&(!f||[p.name,p.position,posLabel(p.position),p.nationality,nationLabel(p.nationality),p.team].some(v=>String(v||'').toLowerCase().includes(f))));ps.sort((a,b)=>playerSort==='position'?rosterPositionRank(a)-rosterPositionRank(b)||String(a.name).localeCompare(String(b.name)):playerSort==='name'?String(a.name).localeCompare(String(b.name)):playerSort==='number'?(Number(a.number)||999)-(Number(b.number)||999):(numberValue(b[playerSort])||0)-(numberValue(a[playerSort])||0));if(!youth&&rosterMode==='cards'){
 const manage=btn(tr('Spieler hinzufügen','Add player'),'edit:players:First','blue')+btn(tr('Datenimport','Import data'),'data');
 return '<div class="lineHead">'+title(tr('1. Mannschaft','First team'),tr('Saison','Season')+' '+E(active)+' · '+ps.length+' '+tr('Spieler','players'))+
