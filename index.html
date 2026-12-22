@@ -3,4 +3,62 @@
 <body><aside id="rail"></aside><div class="book"><header class="masthead"><div class="brand"><img src="assets/crest.png" alt="IFK Norrköping"><div><div class="magname">Arvet från 1897</div></div></div><div class="headart"></div><div class="controls"><div class="save-date" id="saveDate"></div><div class="headbuttons"><select id="seasonSelect" aria-label="Saison"></select><button id="lang" title="Language">DE / EN</button><button id="dataBtn" class="blue" title="Datenverwaltung"><span id="dataLabel">Daten</span></button></div></div></header>
 <nav id="nav" aria-label="Hauptnavigation"></nav>
 <main id="main"></main><footer><div><b>IFK NORRKÖPING</b> <span>·</span> ARVET FRÅN 1897 <span>·</span> ANNO 1897</div><div id="footerStatus"></div></footer></div>
-<dialog id="dialog"><div id="modal"></div></dialog><div role="status" id="toast" aria-live="polite"></div><input id="importFile" type="file" accept=".json,.csv,.tsv" hidden><script src="app.js?v=ice02"></script></body></html>
+<dialog id="dialog"><div id="modal"></div></dialog><div role="status" id="toast" aria-live="polite"></div><input id="importFile" type="file" accept=".json,.csv,.tsv" hidden><!-- Matchday embroidery. The texture is independent of the remote crest pixels. -->
+<style>
+.md-pair .md-team{--turn:19deg;--lean:7deg;--depth:-2px}
+.md-pair .md-team:last-child{--turn:-19deg;--lean:-7deg;--depth:2px}
+.md .md-pair .md-team .md-patch>*{
+ transform:perspective(1100px) rotateZ(var(--lean)) rotateY(var(--turn)) scale(.95);
+ filter:drop-shadow(var(--depth) 3px 1px #132a4355) drop-shadow(0 9px 6px #18395325);
+}
+.md .md-pair .md-team .md-patch.flat>*{
+ filter:url(#needlework) drop-shadow(var(--depth) 2px .7px #12203399) drop-shadow(0 9px 6px #18395330);
+}
+.md .md-patch.flat>span{display:grid;place-items:center;width:65%;max-width:31svh;aspect-ratio:1/1.12;
+ background:#193d68;color:white;border:5px solid #dcb967;border-radius:12% 12% 50% 50%;
+ font:bold clamp(18px,4vw,82px) IFK,sans-serif}
+.md-patch:has(img[hidden]) img[hidden]{display:none}
+.md .md-patch.flat:has(img:not([hidden]))>span{display:none}
+</style>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">
+<defs>
+<filter id="needlework" color-interpolation-filters="sRGB" x="-4%" y="-4%" width="108%" height="108%">
+ <feImage id="thread-sample" x="0" y="0" width="72" height="72" preserveAspectRatio="none" result="sample"/>
+ <feTile in="sample" result="thread"/>
+ <feGaussianBlur in="SourceGraphic" stdDeviation="1.15" result="soft"/>
+ <feConvolveMatrix in="soft" order="3" kernelMatrix="1 1 0 1 1 -1 0 -1 -1" divisor="1" preserveAlpha="true" result="edges"/>
+ <feComposite in="SourceGraphic" in2="edges" operator="arithmetic" k2=".56" k3=".44" result="relief"/>
+ <feComposite in="relief" in2="thread" operator="arithmetic" k1=".56" k2=".68" k3=".22" k4="-.10" result="fabric"/>
+ <feComposite in="fabric" in2="SourceAlpha" operator="in"/>
+</filter>
+</defs></svg>
+<script>
+(()=>{
+ const c=document.createElement('canvas');
+ c.width=c.height=144;
+ const ctx=c.getContext('2d'), tile=ctx.createImageData(144,144);
+ let seed=1897;
+ for(let y=0;y<144;y++)for(let x=0;x<144;x++){
+   seed=seed*16807%2147483647;
+   const row=(x+2*y)/12, along=(2*x-y)/36;
+   const strand=2*Math.PI*(row+.045*Math.sin(2*Math.PI*along));
+   const seam=Math.pow(Math.cos(Math.PI*(along+.5*Math.floor(row))),14);
+   const v=142+62*Math.sin(strand)+24*Math.cos(2*strand+.8)-68*seam+54*(seed/2147483647-.5);
+   tile.data.set([v,v,v,255],4*(y*144+x));
+ }
+ ctx.putImageData(tile,0,0);
+ document.getElementById('thread-sample').setAttribute('href',c.toDataURL());
+ // Provide a textile monogram if a remote crest cannot be loaded.
+ const main=document.getElementById('main');
+ new MutationObserver(()=>{
+   for(const box of main.querySelectorAll('.md-patch.flat')){
+     let label=box.querySelector('span');
+     if(!label){label=document.createElement('span');box.append(label)}
+     const words=box.nextElementSibling.textContent.trim().split(/\s+/);
+     const initials=(words.length>1?words.map(w=>w[0]).join(''):words[0]).slice(0,3).toUpperCase();
+     if(label.textContent!==initials)label.textContent=initials;
+   }
+ }).observe(main,{childList:true});
+})();
+</script>
+<script src="app.js?v=ice02"></script></body></html>
