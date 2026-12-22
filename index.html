@@ -14,6 +14,8 @@
 .txfee{font-weight:700;font-variant-numeric:tabular-nums}
 .txrow>*{min-width:0;overflow-wrap:anywhere}
 @media(max-width:740px){.txrow{grid-template-columns:1fr 1fr;gap:10px}.txrow .txwho{grid-column:1/-1}.txrow>button:last-child{justify-self:start}.txfee{text-align:right}}
+.txrow.txLoan{background:linear-gradient(90deg,#e1f1ff,transparent 90%);border-left:3px solid #0064c8;padding-left:10px}
+.txrow .loanFlag{display:inline-flex;align-items:center;font:700 13px/1.2 var(--sans);background:#0649af;color:white;padding:5px 10px;border-radius:20px;margin-top:5px;white-space:nowrap;letter-spacing:.01em}
 </style></head>
 <body><aside id="rail"></aside><div class="book"><header class="masthead"><div class="brand"><img src="assets/crest.png" alt="IFK Norrköping"><div><div class="magname">Arvet från 1897</div></div></div><div class="headart"></div><div class="controls"><div class="save-date" id="saveDate"></div><div class="headbuttons"><select id="seasonSelect" aria-label="Saison"></select><button id="lang" title="Language">DE / EN</button><button id="dataBtn" class="blue" title="Datenverwaltung"><span id="dataLabel">Daten</span></button></div></div></header>
 <nav id="nav" aria-label="Hauptnavigation"></nav>
@@ -77,4 +79,4 @@
 
 })();
 </script>
-<script src="app.js?v=history1505"></script></body></html>
+<script src="app.js?v=loans1505"></script></body></html>

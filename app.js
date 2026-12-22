@@ -500,7 +500,7 @@ function applyMayHistory(season){
  ['2000171994','Kazuma Okamoto','Mito HollyHock','02-09',170000],
  ['2000046071','Kevin Parzajuk','Godoy Cruz','03-10',200000],
  ['2000583268','Christian Hamšík','FC København','03-25',null],
- ['2000158240','Veit Stange','Vertragslos','05-15',0]
+ ['2000158240','Veit Stange','VfB Stuttgart II','05-15',0]
  ];
  const departures=[
  ['93122982','Tim Prica','Hvidovre IF','01-01',0],
@@ -529,7 +529,7 @@ function transferPlayer(t){
  return {id:t.playerId||'',name:t.name,photo:t.photo};
 }
 function transferKnown(t){return t.fee!=null&&String(t.fee).trim()!==''&&Number.isFinite(+t.fee)&&+t.fee>=0||t.type==='Ablösefrei'}
-function transferFee(t){if(!transferKnown(t)&&t.type==='Leihe')return tr('Zur Leihe','Loan');return transferKnown(t)?(+t.fee>0?money(t.fee):t.type==='Ablösefrei'?tr('Ablösefrei','Free transfer'):money(0)):tr('Offen','Unknown')}
+function transferFee(t){if(!transferKnown(t)&&t.type==='Leihe')return '—';return transferKnown(t)?(+t.fee>0?money(t.fee):t.type==='Ablösefrei'?tr('Ablösefrei','Free transfer'):money(0)):tr('Offen','Unknown')}
 function transferSuggestions(){
  return S().players.filter(p=>p.team==='First'&&p.joined?.slice(0,4)===String(active)&&(!S().date||p.joined<=S().date)&&!S().transfers.some(t=>t.direction==='Zugang'&&(t.playerId?String(t.playerId)===String(p.id):normKey(p.name)===normKey(t.name))))
  .map(p=>({playerId:String(p.id),name:p.name,date:p.joined,direction:'Zugang'}));
@@ -544,9 +544,11 @@ function transferPage(){
   (suggest?'<p>'+tr('Aus dem Eintrittsdatum der ersten Mannschaft. Erst nach deiner Bestätigung zählen diese Spieler als Zugänge.','Based on first-team joining dates. Confirm to count as arrivals.')+'</p>':'')+
   (rows.length?rows.map(t=>{
    const p=transferPlayer(t), linked=S().players.includes(p);
-   const name=playerPhoto(p)+'<span><b>'+E(t.name)+'</b><small>'+E(formatDate(t.date))+(t.type&&(t.type!=='Leihe'||transferKnown(t))?' · '+E(t.type):'')+'</small></span>';
-   return '<div class="txrow">'+(linked?'<button class="txwho" data-action="player:'+E(p.id)+'">'+name+'</button>':'<div class="txwho">'+name+'</div>')+
-   '<div class="txclub"><small>'+heading+'</small>'+(t.club?crestLabel(t.club):'—')+'</div><div class="txfee"><small>'+tr('Ablöse','Fee')+'</small>'+transferFee(t)+'</div>'+
+   const loan=t.type==='Leihe';
+   const flag=loan?'<span class="loanFlag">'+(t.direction==='Zugang'?tr('↙ Ausgeliehen','↙ Loan in'):tr('↗ Verliehen','↗ Loan out'))+'</span>':'';
+   const name=playerPhoto(p)+'<span><b>'+E(t.name)+'</b><small>'+E(formatDate(t.date))+(t.type&&!loan?' · '+E(t.type):'')+(t.freeAgent?tr(' · Vertragslos',' · Free agent'):'')+'</small>'+flag+'</span>';
+   return '<div class="txrow'+(loan?' txLoan':'')+'">'+(linked?'<button class="txwho" data-action="player:'+E(p.id)+'">'+name+'</button>':'<div class="txwho">'+name+'</div>')+
+   '<div class="txclub"><small>'+(t.freeAgent?tr('Letzter Verein','Last club'):heading)+'</small>'+(t.club?crestLabel(t.club):'—')+'</div><div class="txfee"><small>'+(loan?tr('Leihgebühr','Loan fee'):tr('Ablöse','Fee'))+'</small>'+transferFee(t)+'</div>'+
    (editing?btn(suggest?tr('Prüfen','Review'):tr('Bearbeiten','Edit'),suggest?'txReview:'+E(t.playerId):'edit:transfers:'+E(t.id)):'')+'</div>'
   }).join(''):'<p>'+tr('Noch keine Einträge.','No entries yet.')+'</p>')+'</section>';
  }
@@ -608,7 +610,7 @@ function txImport(){
  $('#txTest').onclick=()=>{try{
   const rows=txParse(input.value,sel.value),fresh=[],seen=new Set(S().transfers.map(t=>natural('transfers',t)));
   for(const t of rows){const key=natural('transfers',t);if(!seen.has(key)){fresh.push(t);seen.add(key)}}
-  box.innerHTML='<p>'+tr('Bereits vorhanden oder doppelt','Already recorded or duplicate')+' · '+(rows.length-fresh.length)+'</p>'+fresh.map(t=>'<p><b>'+E(t.name)+'</b> · '+E(t.club)+' · '+E(formatDate(t.date))+' · '+transferFee(t)+'</p>').join('')+(fresh.length?'<button id="txApply" class="blue">'+fresh.length+' '+tr('übernehmen','to import')+'</button>':'');
+  box.innerHTML='<p>'+tr('Bereits vorhanden oder doppelt','Already recorded or duplicate')+' · '+(rows.length-fresh.length)+'</p>'+fresh.map(t=>'<p><b>'+E(t.name)+'</b> · '+E(t.club)+' · '+E(formatDate(t.date))+' · '+(t.type==='Leihe'?tr('Leihe · ','Loan · '):'')+transferFee(t)+'</p>').join('')+(fresh.length?'<button id="txApply" class="blue">'+fresh.length+' '+tr('übernehmen','to import')+'</button>':'');
   if(fresh.length)$('#txApply').onclick=()=>{S().transfers.push(...fresh.map(t=>({...t,id:uid()})));save();$('#dialog').close();render()}
  }catch(e){box.textContent=e.message}}
 }
@@ -1024,5 +1026,13 @@ document.addEventListener('click',e=>{if(e.target.closest("[data-issue]")){docum
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-action]')){e.preventDefault();act(e.target.dataset.action)}});
 $('#seasonSelect').onchange=e=>{active=e.target.value;playerFilter=playerPositionFilter=awardFilter=academyFilter=academyPlayer='';fixtureFilter='all';save(true);render()};$('#lang').onclick=()=>{lang=lang==='de'?'en':'de';save(true);render()};$('#dataBtn').hidden=!editing;$('#dataBtn').onclick=()=>act('data');window.addEventListener('hashchange',()=>{let p=location.hash.slice(1)||'home';if(p!==view){view=p;render()}});
 applyMayHistory(db.seasons['2028']);
+const stangeSeason=db.seasons['2028'];
+if(stangeSeason&&!stangeSeason.stangeClubUpdated){
+ const entry=stangeSeason.transfers.find(t=>t.direction==='Zugang'&&t.date==='2028-05-15'&&(String(t.playerId)==='2000158240'||normKey(t.name)==='veitstange'));
+ if(entry&&(!entry.club||['vertragslos','vfbstuttgartii'].includes(normKey(entry.club)))){
+  entry.club='VfB Stuttgart II';entry.freeAgent=true
+ }
+ stangeSeason.stangeClubUpdated=true
+}
 if(editing){await loadLocalSync();scheduleSync();}render();
 })().catch(err=>{console.error(err);document.querySelector('#main').textContent='Das Vereinsheft konnte nicht geladen werden. Bitte aktualisiere deinen Browser.'});
