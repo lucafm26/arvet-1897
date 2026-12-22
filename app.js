@@ -316,9 +316,12 @@ function cover(){
  const n=nextMatch()||lastMatch();if(!n)return '';
  const finished=done(n),away=n.venue==='A',date=m=>new Date(m.date+'T12:00:00').toLocaleDateString(lang==='de'?'de-DE':'en-GB',{day:'2-digit',month:'short',year:m===n?'numeric':undefined}).replaceAll('.','').toUpperCase();
  const side=name=>{
- const file=name===club?'ifk':name==='Silkeborg IF'?'sif':'';
- const badge=file?'<img src="assets/'+file+'-patch.webp" alt="">':fixtureCrest(name);
- return '<div class="md-team"><div class="md-patch '+(file?'':'flat')+'">'+(badge||'<span>'+E(name.slice(0,3))+'</span>')+'</div><strong>'+E(name)+'</strong></div>'};
+ const key=crestKey(name), canonical=crestAliases[key]||key;
+ const file=name===club?'ifk-front':canonical==='djurgardens if'?'dif-patch':canonical==='silkeborg if'?'sif-patch':'';
+ const badge=file?'<img src="assets/'+file+'.webp" alt="">':fixtureCrest(name);
+ const words=name.trim().split(/\s+/);
+ const initials=(words.length>1?words.map(w=>w[0]).join(''):words[0]).slice(0,3).toUpperCase();
+ return '<div class="md-team"><div class="md-patch '+(file?'':'flat')+'">'+badge+(file?'':'<span>'+E(initials)+'</span>')+'</div><strong>'+E(name)+'</strong></div>'};
  const later=sortedMatches().filter(m=>m.id!==n.id&&done(m)===finished);
  const fixtures=finished?later.slice(-2).reverse():later.slice(0,2);
  const venue=n.stadium||(n.venue==='H'?db.club.stadium:'');
