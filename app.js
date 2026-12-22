@@ -60,7 +60,8 @@ svStyle.textContent=`
 .sv-board .sv-line>span:last-child{grid-column:-2}
 .sv-board .sv-name{text-align:left;overflow-wrap:anywhere;padding:6px;display:flex;align-items:center;gap:10px}
 .sv-board .sv-name img{height:28px;width:28px;object-fit:contain;flex:none}
-.sv-board .sv-name img[hidden]{display:none}.sv-board .sv-name[aria-current]{text-decoration:underline;text-decoration-color:var(--sun);text-underline-offset:5px}
+.sv-board .sv-name img[hidden]{display:none}.sv-board .sv-name[aria-current],.sv-board .sv-game .sv-ifk{color:#ffda70;text-decoration:none}
+.sv-board .sv-leader .sv-name[aria-current]{text-shadow:0 1px 2px #402036,0 0 3px #402036}
 .sv-shell{border-radius:12px;background:#10204c;padding:clamp(12px,4vw,70px) clamp(10px,4vw,70px);position:relative;isolation:isolate;overflow:hidden}
 .sv-shell:before,.sv-shell:after{content:'';position:absolute;inset:-10% -15% 50% 30%;background:repeating-radial-gradient(ellipse at 48% 95%,transparent 0 42%,#f8e71b99 42.6%,transparent 43.2% 48%,#1881ffbd 48.5%,transparent 49.5% 55%);transform:rotate(-13deg);z-index:-1;filter:blur(1px)}
 .sv-shell:after{transform:rotate(162deg);inset:30% 50% 5% -35%;opacity:.55}
@@ -121,7 +122,7 @@ function svDate(m){let d=new Date(m.date+'T12:00:00');return isNaN(d)?'—':d.to
 function svGame(m,small=false){
  const a=m.venue==='A',pair=a?[m.opponent,club]:[club,m.opponent],goals=a?[m.against,m.for]:[m.for,m.against];
  const scoreBox='<span class="sv-score">'+(done(m)?goals.map(x=>'<b>'+E(x)+'</b>').join(''):'<b>'+E(m.time||'–:–')+'</b>')+'</span>';
- return '<button type="button" class="sv-game" data-action="match:'+E(m.id)+'"><span>'+(small?'':'<small>'+E(svDate(m))+'</small>')+pair.map(E).join(' - ')+'</span><span class="sv-center">'+(!small&&m.stadium?'<small>'+E(m.stadium)+'</small>':'')+scoreBox+'</span>'+(small?'':'<span class="sv-action">'+(done(m)?tr('Spielbericht','Summary'):tr('Details','Details'))+'</span>')+'</button>'
+ return '<button type="button" class="sv-game" data-action="match:'+E(m.id)+'"><span>'+(small?'':'<small>'+E(svDate(m))+'</small>')+pair.map(name=>name===club?'<span class="sv-ifk">'+E(name)+'</span>':E(name)).join(' - ')+'</span><span class="sv-center">'+(!small&&m.stadium?'<small>'+E(m.stadium)+'</small>':'')+scoreBox+'</span>'+(small?'':'<span class="sv-action">'+(done(m)?tr('Spielbericht','Summary'):tr('Details','Details'))+'</span>')+'</button>'
 }
 function svSide(ms){return '<div class="sv-board sv-side">'+ms.map(m=>'<span class="sv-tag">'+E(svDate(m))+(m.competition?' · '+E(m.competition==='Testspiele'?tr('Testspiele','Friendlies'):m.competition):'')+'</span>'+svGame(m,true)).join('')+'</div>'}
 function svGames(ms){
