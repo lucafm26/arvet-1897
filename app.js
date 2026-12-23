@@ -855,12 +855,26 @@ function julyPanel(){
 function awardsPage(){
  const rows=Object.values(db.seasons).flatMap(season=>season.awards||[]).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
  const pending=missingHonours();
- const shown=rows.filter(a=>!awardFilter||a.category===awardFilter);
+ const isJoris=a=>/joris wieland/i.test(a.recipient||'');
+ const shown=rows.filter(a=>(!awardFilter||a.category===awardFilter)&&!isJoris(a));
+ const groups=new Map();
+ for(const [year,season] of Object.entries(db.seasons)){
+  const records=[...(season.awards||[]),...(year==='2027'?pending:[])];
+  if(year==='2028'&&!records.some(julyAward))records.push({id:julyId,recipient:'Joris Wieland',title:'Trainer des Monats · Juli 2028',date:'2028-08-01',body:'Allsvenskan'});
+  for(const a of records.filter(isJoris)){
+   const monthly=/trainer des monats|manager of the month|månadens tränare/i.test(a.title||'');
+   const league=/superettan/i.test(a.body||'')?'Superettan':/allsvenskan/i.test(a.body||'')?'Allsvenskan':season.league||(year==='2027'?'Superettan':'Allsvenskan');
+   const name=monthly?tr('Trainer des Monats','Manager of the Month'):String(a.title||'').split(' · ')[0];
+   const key=league+'|'+name;
+   if(!groups.has(key))groups.set(key,{league,name,monthly,seen:new Set()});
+   const month=monthly?String(a.title||'').match(/januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember|january|february|march|may|june|july|october|december/i)?.[0]?.toLowerCase():null;
+   const normalized=({june:'juni',july:'juli',may:'mai',october:'oktober',december:'dezember',january:'januar',february:'februar',march:'märz'})[month]||month;
+   groups.get(key).seen.add(year+'|'+(normalized||a.date||a.id||a.title));
+  }
+ }
+ const cabinet=groups.size&&(!awardFilter||awardFilter==='Trainer')?'<section style="background:linear-gradient(145deg,#081a39,#123b77);border-radius:24px;padding:clamp(20px,4vw,48px);color:white;margin-bottom:24px"><h2 style="margin:0 0 24px;color:white">Joris Wieland · '+tr('Trophäenschrank','Trophy cabinet')+'</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:24px">'+[...groups.values()].map(g=>'<figure style="margin:0;text-align:center;padding:24px 12px;border:1px solid #ffffff25;border-radius:16px;background:#ffffff08">'+(g.monthly?'<img style="width:100%;height:220px;object-fit:contain;filter:drop-shadow(0 12px 10px #0006)" src="assets/cabinet/'+(g.league==='Superettan'?'wieland.webp':'wieland-juli-2028.webp')+'" alt="">':'')+'<figcaption><div style="font-size:38px;font-weight:800;color:#f2cc75;margin-top:12px">'+g.seen.size+'×</div><strong>'+E(g.name)+'</strong><div style="color:#dbe7ff;margin-top:6px">'+E(g.league)+'</div></figcaption></figure>').join('')+'</div></section>':'';
  return title(tr('Auszeichnungen','Awards'),tr('Alle Spielzeiten','All seasons'),btn(tr('Auszeichnung hinzufügen','Add award'),'edit:awards','blue')+btn(tr('Trophäenschrank','Trophy cabinet'),'go:trophies'))+
- (shown.some(julyAward)?julyPanel():'')+
- (!!db.seasons['2027']&&(!awardFilter||awardFilter==='Trainer')?
- '<aside class="awardLead wieland"><img class="coach" src="assets/joris-wieland.webp" alt=""><div><small>SUPERETTAN</small><h2>Joris Wieland</h2><strong>'+tr('Trainer des Monats','Manager of the Month')+'</strong><div class="wonMonths">'+awardMonths.map(pair=>'<span>'+tr(...pair)+' 2027</span>').join('')+'</div>'+
- (pending.length?btn(tr('Ins Archiv übernehmen','Add to archive'),'awardImport'):'')+'</div><img class="prize" src="assets/cabinet/wieland.webp" alt="Månadens tränare · Joris Wieland"></aside>':'')+
+ cabinet+
  nymanPanel()+
  '<div class="awardFilters">'+['',...awardKinds].map((k,i)=>btn((k?awardLabel(k):tr('Alle','All'))+' · '+[...rows,...pending,...missingNyman()].filter(a=>!k||a.category===k).length,'awardFilter:'+i,awardFilter===k?'blue':'')).join('')+'</div>'+
  (shown.length?shown.map(a=>'<article class="awardLine"><div class="meta">'+(a.date?E(formatDate(a.date)):'—')+'<br>'+E(awardLabel(a.category||''))+'</div><div><h2>'+E(awardTitle(a))+'</h2><strong>'+E(a.recipient||'')+'</strong>'+(a.body?'<p>'+E(a.body)+'</p>':'')+'</div>'+btn(tr('Bearbeiten','Edit'),'awardEdit:'+E(a.id))+'</article>').join(''):!!db.seasons['2027']&&['','Individuell','Trainer'].includes(awardFilter)?'':empty(tr('Keine Auszeichnungen in dieser Auswahl.','No awards in this selection.')))
