@@ -849,13 +849,10 @@ function addJulyAward(){
  if(!season.awards.some(julyAward))season.awards.push({id:julyId,category:'Trainer',recipient:'Joris Wieland',title:'Trainer des Monats · Juli 2028',date:'2028-08-01',body:'Allsvenskan · 3 Siege in 4 Spielen. Platz 2: Stuart Baxter (Halmstads BK). Platz 3: Darko Milanič (AIK).'});
  season.julyAwardAdded=true
 }
-function julyPanel(){
- return '<aside class="julyPrize"><img class="jwCoach" src="assets/joris-wieland.webp" alt=""><div><small>ALLSVENSKAN　 /　 '+tr('JULI','JULY')+' 2028</small><h2>Joris Wieland</h2><strong>'+tr('Trainer des Monats','Manager of the Month')+'</strong><p>'+tr('3 Siege in 4 Spielen','3 wins in 4 matches')+'</p><small>'+tr('Verliehen am 1. August 2028','Awarded on 1 August 2028')+'</small></div><img class="jwCup" src="assets/cabinet/wieland-juli-2028.webp" alt="Månadens tränare · Joris Wieland"></aside>'
-}
 function awardsPage(){
  const rows=Object.values(db.seasons).flatMap(season=>season.awards||[]).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
  const pending=missingHonours();
- const isJoris=a=>/joris wieland/i.test(a.recipient||'');
+ const isJoris=a=>/wieland/i.test(a.recipient||'')||(/wieland/i.test(a.title||'')&&a.category==='Trainer');
  const shown=rows.filter(a=>(!awardFilter||a.category===awardFilter)&&!isJoris(a));
  const groups=new Map();
  for(const [year,season] of Object.entries(db.seasons)){
